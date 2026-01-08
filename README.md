@@ -23,6 +23,8 @@ Download the latest generated definitions from the build workflow action, altern
 
 mod-ale repo https://github.com/azerothcore/mod-ale
 
+`uv pip install jinja2 markdown typedecorator`
+
 Refer to `DOC_GEN.md` and build the docs to create a `build/`. This `build/` is used as input for this parser.
 
 ```sh
