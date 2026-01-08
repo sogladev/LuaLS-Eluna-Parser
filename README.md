@@ -19,6 +19,18 @@ LuaLS-Eluna-Parser is a tool designed to generate Language Server Protocol (LSP)
 
 Download the latest generated definitions from the build workflow action, alternatively from [this](https://nightly.link/Foereaper/LuaLS-Eluna-Parser/workflows/build/main/definitions.zip) link (provided by nightly).
 
+### mod-ale
+
+mod-ale repo https://github.com/azerothcore/mod-ale
+
+Refer to `DOC_GEN.md` and build the docs to create a `build/`. This `build/` is used as input for this parser.
+
+```sh
+mod-ale/src/LuaEngine/docs/DOC_GEN.md
+mod-ale/src/LuaEngine/docs
+mod-ale/src/LuaEngine/docs/build <-- generated
+```
+
 ## Installation
 1. **Install LuaLS**: Follow the [LuaLS installation instructions](https://luals.github.io/#vscode-install).
 2. **Configure Your Workspace**: Point your workspace/LSP configuration to the location of the generated definitions.
