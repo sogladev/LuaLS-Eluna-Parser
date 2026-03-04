@@ -13,7 +13,7 @@ outputDirectory="$3"         # Path to output directory
 debug="${4:-false}"
 
 # Define the list of subdirectories to process
-subdirectories=("Aura" "BattleGround" "Corpse" "Creature" "ElunaQuery" "GameObject" "Group" "Guild" "Global" "Item" "Map" "Object" "Player" "Quest" "Spell" "Unit" "Vehicle" "WorldObject" "WorldPacket")
+subdirectories=("Aura" "BattleGround" "Corpse" "Creature" "ElunaQuery" "GameObject" "Group" "Guild" "Global" "Item" "Map" "Object" "Player" "Quest" "Spell" "SpellInfo" "Unit" "Vehicle" "WorldObject" "WorldPacket")
 
 # Iterate over each subdirectory
 for subdir in "${subdirectories[@]}"; do

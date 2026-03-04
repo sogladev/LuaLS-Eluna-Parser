@@ -4,6 +4,9 @@ import re
 from bs4 import BeautifulSoup
 
 debug = False
+# Collected enums discovered while parsing rows. Structure: { namespace: { name: value } }
+collected_events = {}
+collected_creatures = {}
 
 def extract_method_info(soup):
     method_section = soup.find('h1')
@@ -222,13 +225,59 @@ def write_lua_stub(class_name, method_string, arguments_list, table_list, return
             for row in table_list:
                 # Only create function overloads for properly formatted parameter data
                 if 'Parameters' in row and isinstance(row['Parameters'], dict):
-                    lua_file.write("---@overload fun(event: " + row['ID'] + ", func: fun(")
+                    try:
+                        # Normalize the Event field: it may be a string or a dict mapping name->value
+                        event_field = row.get('Event')
+                        event_repr = None
+                        event_enum_type = None
+                        if isinstance(event_field, dict):
+                            # Register all discovered event enum entries so we can emit them later
+                            for full_key, val in event_field.items():
+                                # Expect keys like 'events.creature.on_add'
+                                if isinstance(full_key, str) and full_key.startswith('events.'):
+                                    parts = full_key.split('.')
+                                    if len(parts) >= 3:
+                                        ns = parts[1]
+                                        name = parts[2]
+                                        collected_events.setdefault(ns, {})[name] = val
+                                        # Use the enum type (e.g., events.creature) as the type annotation
+                                        if event_enum_type is None:
+                                            event_enum_type = f'events.{ns}'
+                                        if event_repr is None:
+                                            event_repr = full_key
+                                else:
+                                    # Fallback: use the textual key if it isn't namespaced
+                                    if event_repr is None:
+                                        event_repr = full_key
+                            # If nothing set yet, fall back to first value
+                            if event_repr is None:
+                                first_key = next(iter(event_field.keys()))
+                                event_repr = first_key
+                        else:
+                            event_repr = str(event_field)
+
+                        if event_repr is None:
+                            event_repr = '0'
+                        
+                        # Use the enum type for type annotation, fall back to event_repr if no enum type found
+                        event_type = event_enum_type if event_enum_type else event_repr
+
+                        if debug:
+                            print(f"Processing event overload for event: {event_repr} with type: {event_type}")
+                        lua_file.write("---@overload fun(event: " + event_type + ", func: fun(")
+                    except Exception as e:
+                        print(f"Error 1 processing row for event overload: {row}")
+                        print(f"Error: {e}")
                     
                     # Loop through parameters and check for 'event', we want to define this as the event ID and not a type
                     params = []
                     for key, value in row['Parameters'].items():
                         if key == 'event':
-                            params.append(f'{key}: {row["ID"]}')
+                            try:
+                                params.append(f'{key}: {event_type}')
+                            except Exception as e:
+                                print(f"Error 2 processing event parameter for event overload: {row}")
+                                print(f"Error: {e}")
                         else:
                             params.append(f'{key}: {value}')
                     
@@ -253,13 +302,14 @@ def write_lua_stub(class_name, method_string, arguments_list, table_list, return
         
         lua_file.write(") end\n\n")
     
-    global debug
     if debug:
         print(f"'{method_string}' stubs appended to '{class_name}.lua'")
 
 def write_lua_class(class_name, inherited_objects, output_directory):
     with open(os.path.join(output_directory, class_name + ".lua"), "w") as lua_file:
+        # All stub files need ---@meta to indicate they're type definitions
         lua_file.write(f"---@meta\n\n")
+        
         if class_name != "Global":
             lua_file.write(f"---@class {class_name}")
             if inherited_objects:
@@ -267,9 +317,33 @@ def write_lua_class(class_name, inherited_objects, output_directory):
             
             lua_file.write(f"\n{class_name} = {{}}\n\n")
     
-    global debug
     if debug:
         print(f"'{class_name}' class information appended to '{class_name}.lua'")
+
+
+def write_enums_file(output_directory):
+    # Emit collected enums to enums.lua so references like events.creature.on_add are defined
+    if not collected_events and not collected_creatures:
+        return
+
+    enums_path = os.path.join(output_directory, "enums.lua")
+    with open(enums_path, "w") as f:
+        f.write("---@meta\n\n")
+
+        # Events namespace with @enum annotations
+        f.write("events = events or {}\n\n")
+        for ns, names in collected_events.items():
+            # Write @enum annotation
+            f.write(f"---@enum events.{ns}\n")
+            f.write(f"events.{ns} = {{\n")
+            for name, val in names.items():
+                f.write(f"    {name} = {val},\n")
+            f.write("}\n\n")
+
+        f.write("creatures = creatures or {}\n")
+
+    if debug:
+        print(f"Wrote enums to {enums_path}")
 
 def process_html_file(html_file, filename, output_directory):
     with open(html_file, "r") as f:
@@ -309,11 +383,14 @@ def main():
     html_file = os.path.join(directory, "index.html")
     process_html_file(html_file, "index.html", output_directory)
     
-    # Iterate through HTML files in the directory
-    for filename in os.listdir(directory):
+    # Iterate through HTML files in the directory in sorted order
+    for filename in sorted(os.listdir(directory)):
         if filename.endswith(".html") and filename != "index.html":
             html_file = os.path.join(directory, filename)
             process_html_file(html_file, filename, output_directory)
+
+    # After processing all files, dump collected enums so references resolve
+    write_enums_file(output_directory)
 
 if __name__ == "__main__":
     main()
