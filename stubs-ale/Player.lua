@@ -41,7 +41,10 @@ function Player:AdvanceSkill(skillId, step) end
 
 function Player:AdvanceSkillsToMax() end
 
-function Player:ApplyRatingMod() end
+---@param stat number Combat rating type (see CombatRating enum). Valid numbers: integers from -2,147,483,647 to 2,147,483,647.
+---@param value number Rating value to apply. Valid numbers: all decimal numbers.
+---@param apply? boolean Default value: (false) True to apply the modifier, false to remove it.
+function Player:ApplyRatingMod(stat, value, apply) end
 
 ---@param quest number Entry of a Quest. Valid numbers: integers from 0 to 4,294,967,295.
 function Player:AreaExploredOrEventHappens(quest) end
@@ -175,8 +178,8 @@ function Player:DurabilityRepair(position, cost, discountMod) end
 
 ---@param takeCost? boolean Default value: (true) 
 ---@param discountMod? number Default value: (1) Valid numbers: all decimal numbers.
----@param guidBank? boolean Default value: (false) 
-function Player:DurabilityRepairAll(takeCost, discountMod, guidBank) end
+---@param guildBank? boolean Default value: (false) 
+function Player:DurabilityRepairAll(takeCost, discountMod, guildBank) end
 
 ---@param type number Environmental damage type. Valid numbers: integers from 0 to 4,294,967,295.
 ---@param damage number Damage amount. Valid numbers: integers from 0 to 4,294,967,295.
@@ -503,6 +506,12 @@ function Player:GetTeam() end
 ---@return number petNumber The temporary unsummoned pet number. Valid numbers: integers from 0 to 4,294,967,295.
 function Player:GetTemporaryUnsummonedPetNumber() end
 
+---@return number todayHonorPoints Valid numbers: integers from 0 to 4,294,967,295.
+function Player:GetTodayHonorPoints() end
+
+---@return number todayKills Valid numbers: integers from 0 to 4,294,967,295.
+function Player:GetTodayKills() end
+
 ---@return number totalPlayTime Valid numbers: integers from 0 to 4,294,967,295.
 function Player:GetTotalPlayedTime() end
 
@@ -521,6 +530,12 @@ function Player:GetXP() end
 ---@param xp number Valid numbers: integers from 0 to 4,294,967,295.
 ---@return number xpBonus Valid numbers: integers from 0 to 4,294,967,295.
 function Player:GetXPRestBonus(xp) end
+
+---@return number yesterdayHonorPoints Valid numbers: integers from 0 to 4,294,967,295.
+function Player:GetYesterdayHonorPoints() end
+
+---@return number yesterdayKills Valid numbers: integers from 0 to 4,294,967,295.
+function Player:GetYesterdayKills() end
 
 ---@param xp number Experience to give. Valid numbers: integers from 0 to 4,294,967,295.
 ---@param victim? Unit Default value: (nil) 
@@ -586,6 +601,10 @@ function Player:HasHealSpec() end
 ---@param check_bank? boolean Default value: (false) Determines if the item can be in player bank.
 ---@return boolean hasItem 
 function Player:HasItem(itemId, count, check_bank) end
+
+---@param nodeId number Valid numbers: integers from 0 to 4,294,967,295.
+---@return boolean known 
+function Player:HasKnownTaxiNode(nodeId) end
 
 ---@return boolean HasMeleeSpec 
 function Player:HasMeleeSpec() end
@@ -663,6 +682,9 @@ function Player:IsAtGroupRewardDistance(target) end
 ---@param target WorldObject The target to check distance to.
 ---@return boolean isAtLootRewardDistance 
 function Player:IsAtLootRewardDistance(target) end
+
+---@return boolean isBot 
+function Player:IsBot() end
 
 ---@return boolean isDND 
 function Player:IsDND() end

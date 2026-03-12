@@ -19,6 +19,7 @@ function Unit:AddUnitState(state) end
 
 ---@param who Unit Unit to attack.
 ---@param meleeAttack? boolean Default value: (false) 
+---@return boolean didAttack If the Unit did not attack.
 function Unit:Attack(who, meleeAttack) end
 
 ---@return boolean isAttacking If the Unit wasn't attacking already.
@@ -232,6 +233,7 @@ function Unit:GetVictim() end
 ---@param type number The type of modifier to apply. Valid numbers: integers from -127 to 127.
 ---@param value number The value to apply to the stat. Valid numbers: all decimal numbers.
 ---@param apply? boolean Default value: (false) Whether the modifier should be applied or removed.
+---@return boolean isStatModified Whether the stat modification was successful.
 function Unit:HandleStatFlatModifier(stat, type, value, apply) end
 
 ---@param spell number Entry of the aura spell. Valid numbers: integers from 0 to 4,294,967,295.

@@ -6,6 +6,8 @@ Creature = {}
 ---@param lootMode number Valid numbers: integers from 0 to 65,535.
 function Creature:AddLootMode(lootMode) end
 
+function Creature:AllLootRemovedFromCorpse() end
+
 ---@param target Unit 
 function Creature:AttackStart(target) end
 
@@ -78,9 +80,6 @@ function Creature:GetCreatureSpellCooldownDelay(spellID) end
 
 ---@return number wpId Valid numbers: integers from 0 to 4,294,967,295.
 function Creature:GetCurrentWaypointId() end
-
----@return number dbguid Valid numbers: integers from 0 to 4,294,967,295.
-function Creature:GetDBTableGUIDLow() end
 
 ---@return MovementGeneratorType defaultMovementType 
 function Creature:GetDefaultMovementType() end

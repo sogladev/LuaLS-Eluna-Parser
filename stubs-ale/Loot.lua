@@ -75,6 +75,9 @@ function Loot:IsEmpty() end
 ---@return boolean isLooted 
 function Loot:IsLooted() end
 
+---@param player Player The player whose loot-view cache should be rebuilt.
+function Loot:RefreshForPlayer(player) end
+
 ---@param itemId number The ID of the item to remove. Valid numbers: integers from 0 to 4,294,967,295.
 ---@param isCountSpecified? boolean Default value: (false) If true, only removes the specified count.
 ---@param count? number Default value: (0) Amount to remove when isCountSpecified is true. Valid numbers: integers from 0 to 4,294,967,295.
